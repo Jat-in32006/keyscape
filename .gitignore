@@ -1,0 +1,14 @@
+.vercel
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+screenshots.zip
+tmp-*.png
+tmp-*.mjs
+tmp-err.txt
+probe-rig.mjs
