@@ -1184,7 +1184,7 @@ export default function World3D({
       // HUD visibility: the home hero keeps the brand, key labels and the timer
       // so the keyboard reads as a calm desk, not an empty 3D block.
       updateWarmDeskFill();
-      brandPanel.group.visible = Boolean(ctrl.homeMode) || ctrl.showHint;
+      brandPanel.group.visible = !homeMode && ctrl.showHint;
       hintPanel.group.visible = ctrl.showHint;
       statsPanel.group.visible = ctrl.showHint;
       typingPanel.group.visible = ctrl.showHint;

@@ -12,3 +12,4 @@ tmp-*.png
 tmp-*.mjs
 tmp-err.txt
 probe-rig.mjs
+.claude/

@@ -5,8 +5,8 @@ import CourseMap from './CourseMap.jsx';
 import { useAuth } from '../lib/auth.js';
 import { IconArrowRight, IconKeyboard, IconStar } from './Icons.jsx';
 
-// Front door for Keyscape: headline, primary action, the 3D keyboard visual,
-// how it works and the course map. All real HTML text and landmarks.
+// Front door for Keyscape: a sunlit desk on a deep forest stage, then the
+// course laid out like a calm paper sheet. All real HTML text and landmarks.
 export default function Home({
   summary,
   progress,
@@ -50,7 +50,7 @@ export default function Home({
           />
           <button
             type="button"
-            className="btn btn-secondary home-theme"
+            className="home-theme"
             onClick={onToggleTheme}
             aria-label={`Switch to ${theme === 'day' ? 'evening' : 'day'} theme`}
           >
@@ -61,57 +61,61 @@ export default function Home({
 
       <main className="home-main" id="home-main">
         <section className="home-hero" aria-labelledby="home-title">
-          <div className="home-copy">
-            <h1 id="home-title" tabIndex={-1}>
-              Learn to type without looking.
-            </h1>
-            <p className="home-sub">30 short lessons. A guided 3D hand shows which finger presses every key.</p>
+          <div className="home-hero-inner">
+            <div className="home-copy">
+              <h1 id="home-title" tabIndex={-1}>
+                Learn to type without looking.
+              </h1>
+              <p className="home-sub">30 short lessons. A guided 3D hand shows which finger presses every key.</p>
 
-            {summary.returning && (
-              <div className="home-progress">
-                <div className="home-progress-row">
-                  <span>
-                    <strong>{summary.completed}</strong> of {summary.total} lessons done
-                  </span>
-                  <span>
-                    <IconStar width="13" height="13" /> {summary.totalStars} stars
-                  </span>
-                  {summary.bestWpm > 0 && <span>{summary.bestWpm} WPM best</span>}
+              {summary.returning && (
+                <div className="home-progress">
+                  <div className="home-progress-row">
+                    <span>
+                      <strong>{summary.completed}</strong> of {summary.total} lessons done
+                    </span>
+                    <span>
+                      <IconStar width="13" height="13" /> {summary.totalStars} stars
+                    </span>
+                    {summary.bestWpm > 0 && <span>{summary.bestWpm} WPM best</span>}
+                  </div>
+                  <div className="progress-track wide" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Course progress">
+                    <div className="progress-fill" style={{ width: `${pct}%` }} />
+                  </div>
                 </div>
-                <div className="progress-track wide" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} aria-label="Course progress">
-                  <div className="progress-fill" style={{ width: `${pct}%` }} />
-                </div>
+              )}
+
+              <div className="home-actions">
+                <button type="button" className="home-primary" onClick={onStart}>
+                  <span>{summary.returning ? `Continue lesson ${nextLesson.id}: ${nextLesson.title}` : 'Start lesson 1'}</span>
+                  <IconArrowRight width="18" height="18" />
+                </button>
+                {onQuickCheck && (
+                  <button type="button" className="home-link-btn" onClick={onQuickCheck}>
+                    I already type: take a 1-minute check
+                  </button>
+                )}
               </div>
-            )}
 
-            <div className="home-actions">
-              <button type="button" className="btn btn-primary home-primary" onClick={onStart}>
-                {summary.returning ? `Continue lesson ${nextLesson.id}: ${nextLesson.title}` : 'Start lesson 1'}
-                <IconArrowRight width="17" height="17" />
-              </button>
-              {onQuickCheck && (
-                <button type="button" className="btn btn-secondary" onClick={onQuickCheck}>
-                  I already type: take a 1-minute check
+              {summary.returning && weakKeys.length > 0 && (
+                <button type="button" className="result-link home-weak" onClick={onPracticeWeak}>
+                  Practice weak keys
                 </button>
               )}
+
+              <p className="home-trust">
+                {auth.enabled
+                  ? 'Free. No ads. Create an account to sync your progress, or use Keyscape as a guest.'
+                  : 'Free, no ads, no account. Progress is saved in this browser.'}
+              </p>
+              {auth.enabled && auth.status === 'guest' && <p className="home-guest-status">Guest · saved on this device</p>}
             </div>
 
-            {summary.returning && weakKeys.length > 0 && (
-              <button type="button" className="result-link home-weak" onClick={onPracticeWeak}>
-                Practice weak keys
-              </button>
+            {visual && (
+              <div className="home-visual" aria-hidden="true">
+                {visual}
+              </div>
             )}
-
-            <p className="home-trust">
-              {auth.enabled
-                ? 'Free. No ads. Create an account to sync your progress, or use Keyscape as a guest.'
-                : 'Free, no ads, no account. Progress is saved in this browser.'}
-            </p>
-            {auth.enabled && auth.status === 'guest' && <p className="home-guest-status">Guest · saved on this device</p>}
-          </div>
-
-          <div className="home-visual" aria-hidden="true">
-            {visual}
           </div>
         </section>
 
