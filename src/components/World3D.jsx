@@ -13,7 +13,7 @@ import {
   setHandHighlight,
   solveRiggedFinger,
 } from '../three/proceduralHands.js';
-import { KEY_TOP, buildEnvironment, buildKeyboard } from '../three/sceneParts.js';
+import { KEY_TOP, ROW_Z, buildEnvironment, buildKeyboard } from '../three/sceneParts.js';
 import { buildRoom } from '../three/room.js';
 import { getWorkspace } from '../three/workspaces/manifest.js';
 import { buildWorkspace, getWorkspaceHdri } from '../three/workspaces/index.js';
@@ -193,10 +193,12 @@ export default function World3D({
   const mode = wrongOverride ? 'error' : wrongPending ? 'retry' : 'normal';
 
   const controlRef = useRef({});
+  const day = (() => {
+    const t = getTheme();
+    return t === 'day';
+  })();
   controlRef.current = {
-    // Snapshot so the update loop never reads month props.
     _dayNow: getTheme() === 'day',
-  };
     lesson,
     totalLessons,
     courseTitle,
@@ -208,45 +210,9 @@ export default function World3D({
     shiftCode,
     mode,
     accuracy,
+    accuracyReady: typedCount >= 10,
     elapsedMs,
     progress,
-    hintFinger,
-    hintMessage,
-    hintTone,
-    showHint: showHint !== false,
-    legendVisible: Boolean(legendVisible),
-    calm: Boolean(calm),
-    showBones: showBones !== false,
-    focusText,
-    statusText,
-    statusTone,
-    onFocusRequest,
-    onOpenLessons,
-    onOpenSettings,
-    onOpenStats,
-    onToggleTheme,
-    onToggleSound,
-    onRestart,
-    onOpenExplorer,
-    onOpenAudio,
-    workspaceId,
-    weather,
-    layout,
-    explore: Boolean(explore),
-    homeMode: Boolean(homeMode),
-    quality,
-    onWorldStatus,
-  });
-  controlRef.current = { _dayNow: getTheme() === 'day' };
-  const day = (() => {
-    const t = getTheme();
-    controlRef.current._dayNow = t === 'day';
-    return t === 'day';
-  })();
-  const focusMode = layout === 'focus';
-  const simple = layout !== 'standard';
-  const homeMode = Boolean(homeMode);
-  const still = reduceMotion || calm;
     fontScale: fontScale === 'small' ? 0.9 : fontScale === 'large' ? 1.08 : 1,
     showHands: Boolean(showHands),
     showKeyboard: Boolean(showKeyboard),
@@ -258,6 +224,8 @@ export default function World3D({
     legendVisible: Boolean(legendVisible),
     calm: Boolean(calm),
     showBones: showBones !== false,
+    soundOn: Boolean(soundOn),
+    inputFocused: Boolean(inputFocused),
     focusText,
     statusText,
     statusTone,
@@ -277,333 +245,6 @@ export default function World3D({
     homeMode: Boolean(homeMode),
     quality,
     onWorldStatus,
-  });
-  controlRef.current = { _dayNow: getTheme() === 'day' };
-    fontScale: fontScale === 'small' ? 0.9 : fontScale === 'large' ? 1.08 : 1,
-    showHands: Boolean(showHands),
-    showKeyboard: Boolean(showKeyboard),
-    hintKey,
-    hintFinger,
-    hintMessage,
-    hintTone,
-    showHint: showHint !== false,
-    legendVisible: Boolean(legendVisible),
-    calm: Boolean(calm),
-    showBones: showBones !== false,
-    focusText,
-    statusText,
-    statusTone,
-    onFocusRequest,
-    onOpenLessons,
-    onOpenSettings,
-    onOpenStats,
-    onToggleTheme,
-    onToggleSound,
-    onRestart,
-    onOpenExplorer,
-    onOpenAudio,
-    workspaceId,
-    weather,
-    layout,
-    explore: Boolean(explore),
-    homeMode: Boolean(homeMode),
-    quality,
-    onWorldStatus,
-  });
-  controlRef.current = { _dayNow: getTheme() === 'day' };
-    fontScale: fontScale === 'small' ? 0.9 : fontScale === 'large' ? 1.08 : 1,
-    showHands: Boolean(showHands),
-    showKeyboard: Boolean(showKeyboard),
-    hintKey,
-    hintFinger,
-    hintMessage,
-    hintTone,
-    showHint: showHint !== false,
-    legendVisible: Boolean(legendVisible),
-    calm: Boolean(calm),
-    showBones: showBones !== false,
-    focusText,
-    statusText,
-    statusTone,
-    onFocusRequest,
-    onOpenLessons,
-    onOpenSettings,
-    onOpenStats,
-    onToggleTheme,
-    onToggleSound,
-    onRestart,
-    onOpenExplorer,
-    onOpenAudio,
-    workspaceId,
-    weather,
-    layout,
-    explore: Boolean(explore),
-    homeMode: Boolean(homeMode),
-    quality,
-    onWorldStatus,
-  });
-  controlRef.current = { _dayNow: getTheme() === 'day' };
-  const day = (() => {
-    const t = getTheme();
-    controlRef.current._dayNow = t === 'day';
-    return t === 'day';
-  })();
-  const focusMode = layout === 'focus';
-  const simple = layout !== 'standard';
-  const homeMode = Boolean(homeMode);
-  const still = reduceMotion || calm;
-  const updateWarmDeskFill = () => {
-    const homeModeNow = Boolean(controlRef.current.homeMode);
-    const dayNow = Boolean(controlRef.current._dayNow) || getTheme() === 'day';
-    controlRef.current._dayNow = dayNow;
-    warmDeskFill.visible = homeModeNow;
-    keyMarkerLight.visible = homeModeNow && dayNow;
-    warmDeskFill.intensity = homeModeNow ? (dayNow ? 0.95 : 0.55) : 0;
-    warmDeskFill.color.setHex(dayNow ? 0xffe6c2 : 0xffc9a0);
-    keyMarkerLight.intensity = homeModeNow && dayNow ? 0.55 : 0;
-  };
-  const context = renderer.getContext();
-  if (context.isContextLost()) { console.error('WebGL context lost'); }
-  useEffect(() => {
-    if (!apiRef.current) return;
-    apiRef.current.setHomeMode(Boolean(homeMode));
-    apiRef.current.setLayout(layout);
-    apiRef.current.setWorkspace(workspaceId);
-    apiRef.current.setQuality(quality);
-    apiRef.current.setCalm(Boolean(calm));
-    apiRef.current.setWeather(weather);
-    apiRef.current.setFontScale(fontScale);
-    apiRef.current.setBones(Boolean(showBones));
-    apiRef.current.setSoundOn(Boolean(soundOn));
-    apiRef.current.setHintKey(hintKey);
-    apiRef.current.setHintFinger(hintFinger);
-    apiRef.current.setHintMessage(hintMessage);
-    apiRef.current.setHintTone(hintTone);
-    apiRef.current.setShowHint(Boolean(showHint));
-    apiRef.current.setLegendVisible(Boolean(legendVisible));
-    apiRef.current.setFocusText(focusText);
-    apiRef.current.setStatusText(statusText);
-    apiRef.current.setStatusTone(statusTone);
-    apiRef.current.onFocusRequest(onFocusRequest);
-    apiRef.current.onOpenLessons(onOpenLessons);
-    apiRef.current.onOpenSettings(onOpenSettings);
-    apiRef.current.onOpenStats(onOpenStats);
-    apiRef.current.onToggleTheme(onToggleTheme);
-    apiRef.current.onToggleSound(onToggleSound);
-    apiRef.current.onRestart(onRestart);
-    apiRef.current.onOpenExplorer(onOpenExplorer);
-    apiRef.current.onOpenAudio(onOpenAudio);
-    apiRef.current.onWorldStatus(onWorldStatus);
-  });
-  useEffect(() => {
-    if (!apiRef.current) return;
-    apiRef.current.setFingers(FINGERS);
-  });
-  return () => {
-    apiRef.current = null;
-  };
-    apiRef.current.setLayout(layout);
-    apiRef.current.setWorkspace(workspaceId);
-    apiRef.current.setQuality(quality);
-    apiRef.current.setCalm(Boolean(calm));
-    apiRef.current.setWeather(weather);
-    apiRef.current.setFontScale(fontScale);
-    apiRef.current.setBones(Boolean(showBones));
-    apiRef.current.setSoundOn(Boolean(soundOn));
-    apiRef.current.setHintKey(hintKey);
-    apiRef.current.setHintFinger(hintFinger);
-    apiRef.current.setHintMessage(hintMessage);
-    apiRef.current.setHintTone(hintTone);
-    apiRef.current.setShowHint(Boolean(showHint));
-    apiRef.current.setLegendVisible(Boolean(legendVisible));
-    apiRef.current.setFocusText(focusText);
-    apiRef.current.setStatusText(statusText);
-    apiRef.current.setStatusTone(statusTone);
-    apiRef.current.onFocusRequest(onFocusRequest);
-    apiRef.current.onOpenLessons(onOpenLessons);
-    apiRef.current.onOpenSettings(onOpenSettings);
-    apiRef.current.onOpenStats(onOpenStats);
-    apiRef.current.onToggleTheme(onToggleTheme);
-    apiRef.current.onToggleSound(onToggleSound);
-    apiRef.current.onRestart(onRestart);
-    apiRef.current.onOpenExplorer(onOpenExplorer);
-    apiRef.current.onOpenAudio(onOpenAudio);
-    apiRef.current.onWorldStatus(onWorldStatus);
-  });
-  useEffect(() => {
-    if (!apiRef.current) return;
-    apiRef.current.setFingers(FINGERS);
-  });
-  return () => {
-    apiRef.current = null;
-  };
-
-    if (!apiRef.current) return;
-    apiRef.current.setFingers(FINGERS);
-  });
-    if (!apiRef.current) return;
-    apiRef.current.setHomeMode(Boolean(homeMode));
-    apiRef.current.setLayout(layout);
-    apiRef.current.setWorkspace(workspaceId);
-    apiRef.current.setQuality(quality);
-    apiRef.current.setCalm(Boolean(calm));
-    apiRef.current.setWeather(weather);
-    apiRef.current.setFontScale(fontScale);
-    apiRef.current.setBones(Boolean(showBones));
-    apiRef.current.setSoundOn(Boolean(soundOn));
-    apiRef.current.setHintKey(hintKey);
-    apiRef.current.setHintFinger(hintFinger);
-    apiRef.current.setHintMessage(hintMessage);
-    apiRef.current.setHintTone(hintTone);
-    apiRef.current.setShowHint(Boolean(showHint));
-    apiRef.current.setLegendVisible(Boolean(legendVisible));
-    apiRef.current.setFocusText(focusText);
-    apiRef.current.setStatusText(statusText);
-    apiRef.current.setStatusTone(statusTone);
-    apiRef.current.onFocusRequest(onFocusRequest);
-    apiRef.current.onOpenLessons(onOpenLessons);
-    apiRef.current.onOpenSettings(onOpenSettings);
-    apiRef.current.onOpenStats(onOpenStats);
-    apiRef.current.onToggleTheme(onToggleTheme);
-    apiRef.current.onToggleSound(onToggleSound);
-    apiRef.current.onRestart(onRestart);
-    apiRef.current.onOpenExplorer(onOpenExplorer);
-    apiRef.current.onOpenAudio(onOpenAudio);
-    apiRef.current.onWorldStatus(onWorldStatus);
-  });
-  useEffect(() => {
-    if (!apiRef.current) return;
-    apiRef.current.setFingers(FINGERS);
-  });
-  return () => {
-    apiRef.current = null;
-  };
-  const updateWarmDeskFill = () => {
-    const homeModeNow = Boolean(controlRef.current.homeMode);
-    const dayNow = Boolean(controlRef.current._dayNow) || getTheme() === 'day';
-    controlRef.current._dayNow = dayNow;
-    warmDeskFill.visible = homeModeNow;
-    keyMarkerLight.visible = homeModeNow && dayNow;
-    warmDeskFill.intensity = homeModeNow ? (dayNow ? 0.95 : 0.55) : 0;
-    warmDeskFill.color.setHex(dayNow ? 0xffe6c2 : 0xffc9a0);
-    keyMarkerLight.intensity = homeModeNow && dayNow ? 0.55 : 0;
-  };
-  useEffect(() => {    fontScale: fontScale === 'small' ? 0.9 : fontScale === 'large' ? 1.08 : 1,
-    showHands: Boolean(showHands),
-    showKeyboard: Boolean(showKeyboard),
-    hintKey,
-    hintFinger,
-    hintMessage,
-    hintTone,
-    showHint: showHint !== false,
-    legendVisible: Boolean(legendVisible),
-    calm: Boolean(calm),
-    showBones: showBones !== false,
-    focusText,
-    statusText,
-    statusTone,
-    onFocusRequest,
-    onOpenLessons,
-    onOpenSettings,
-    onOpenStats,
-    onToggleTheme,
-    onToggleSound,
-    onRestart,
-    onOpenExplorer,
-    onOpenAudio,
-    workspaceId,
-    weather,
-    layout,
-    explore: Boolean(explore),
-    homeMode: Boolean(homeMode),
-    quality,
-    onWorldStatus,
-  });    fontScale: fontScale === 'small' ? 0.9 : fontScale === 'large' ? 1.08 : 1,
-    showHands: Boolean(showHands),
-    showKeyboard: Boolean(showKeyboard),
-    hintKey,
-    hintFinger,
-    hintMessage,
-    hintTone,
-    showHint: showHint !== false,
-    legendVisible: Boolean(legendVisible),
-    calm: Boolean(calm),
-    showBones: showBones !== false,
-    focusText,
-    statusText,
-    statusTone,
-    onFocusRequest,
-    onOpenLessons,
-    onOpenSettings,
-    onOpenStats,
-    onToggleTheme,
-    onToggleSound,
-    onRestart,
-    onOpenExplorer,
-    onOpenAudio,
-    workspaceId,
-    weather,
-    layout,
-    explore: Boolean(explore),
-    homeMode: Boolean(homeMode),
-    quality,
-    onWorldStatus,
-  });
-    onRestart,
-    onOpenExplorer,
-    onOpenAudio,
-    workspaceId,
-    weather,
-    weather,
-    weather,
-    layout,
-    explore: Boolean(explore),
-    homeMode: Boolean(homeMode),
-    quality,
-        onWorldStatus,
-  });
-
-  const controlRef = useRef({});
-  controlRef.current = { _dayNow: getTheme() === 'day' };
-  const updateWarmDeskFill = () => {
-    const homeModeNow = Boolean(controlRef.current.homeMode);
-    const dayNow = Boolean(controlRef.current._dayNow) || getTheme() === 'day';
-    controlRef.current._dayNow = dayNow;
-    warmDeskFill.visible = homeModeNow;
-    keyMarkerLight.visible = homeModeNow && dayNow;
-    warmDeskFill.intensity = homeModeNow ? (dayNow ? 0.95 : 0.55) : 0;
-    warmDeskFill.color.setHex(dayNow ? 0xffe6c2 : 0xffc9a0);
-    keyMarkerLight.intensity = homeModeNow && dayNow ? 0.55 : 0;
-  };
-  const day = (() => {
-    const t = getTheme();
-    controlRef.current._dayNow = t === 'day';
-    return t === 'day';
-  })();
-  const focusMode = layout === 'focus';
-  const simple = layout !== 'standard';
-
-  const updateWarmDeskFill = () => {
-    const homeModeNow = Boolean(controlRef.current.homeMode);
-    const dayNow = Boolean(controlRef.current._dayNow) || getTheme() === 'day';
-    controlRef.current._dayNow = dayNow;
-    warmDeskFill.visible = homeModeNow;
-    keyMarkerLight.visible = homeModeNow && dayNow;
-    warmDeskFill.intensity = homeModeNow ? (dayNow ? 0.95 : 0.55) : 0;
-    warmDeskFill.color.setHex(dayNow ? 0xffe6c2 : 0xffc9a0);
-    keyMarkerLight.intensity = homeModeNow && dayNow ? 0.55 : 0;
-  };
-
-
-  const updateWarmDeskFill = () => {
-    const homeModeNow = Boolean(controlRef.current.homeMode);
-    const dayNow = Boolean(controlRef.current._dayNow) || getTheme() === 'day';
-    controlRef.current._dayNow = dayNow;
-    warmDeskFill.visible = homeModeNow;
-    keyMarkerLight.visible = homeModeNow && dayNow;
-    warmDeskFill.intensity = homeModeNow ? (dayNow ? 0.95 : 0.55) : 0;
-    warmDeskFill.color.setHex(dayNow ? 0xffe6c2 : 0xffc9a0);
-    keyMarkerLight.intensity = homeModeNow && dayNow ? 0.55 : 0;
   };
 
   useEffect(() => {
@@ -906,41 +547,6 @@ export default function World3D({
     const statsPanel = makeHudPanel(makeCanvas(1200, 190), { tiltX: 0.012, anisotropy: maxAniso });
     const typingPanel = makeHudPanel(makeCanvas(2048, 600), { tiltX: -0.045, anisotropy: maxAniso });
     const hintPanel = makeHudPanel(makeCanvas(2048, 280), { tiltX: -0.03, anisotropy: maxAniso });
-    const buttons = [
-      makeHudPanel(makeCanvas(160, 160), { tiltX: 0.2, anisotropy: maxAniso }),
-    ];
-
-    const uiGroup = new THREE.Group();
-    scene.add(uiGroup);
-    uiGroup.add(brandPanel.group);
-    uiGroup.add(statsPanel.group);
-    uiGroup.add(typingPanel.group);
-    uiGroup.add(hintPanel.group);
-    buttons.forEach((button) => uiGroup.add(button.group));
-    buttons.forEach((button) => {
-      button.group.visible = ctrl.soundOn;
-    });
-
-    // Sync canvas dimensions with CSS pixels so HUD crispness tracks DPR changes.
-    const syncCanvasSize = () => {
-      const canvas = renderer.domElement;
-      const dpr = window.devicePixelRatio || 1;
-      const displayWidth = canvas.clientWidth * dpr;
-      const displayHeight = canvas.clientHeight * dpr;
-      if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
-        renderer.setSize(displayWidth, displayHeight);
-      }
-    };
-    syncCanvasSize();
-    const ro = new ResizeObserver(() => syncCanvasSize());
-    ro.observe(renderer.domElement);
-
-    // Dispose ResizeObserver when the component unmounts.
-    return () => {
-      ro.disconnect();
-    };
-  };
-
     [brandPanel, statsPanel, typingPanel, hintPanel].forEach((panel) => {
       panel.backingMesh.material = hudGlassMat;
       hudScene.add(panel.group);
@@ -1576,7 +1182,8 @@ export default function World3D({
 
       // HUD visibility: the home hero keeps the brand, key labels and the timer
       // so the keyboard reads as a calm desk, not an empty 3D block.
-      brandPanel.group.visible = brandVisible || ctrl.showHint;
+      updateWarmDeskFill();
+      brandPanel.group.visible = Boolean(ctrl.homeMode) || ctrl.showHint;
       hintPanel.group.visible = ctrl.showHint;
       statsPanel.group.visible = ctrl.showHint;
       typingPanel.group.visible = ctrl.showHint;
@@ -1584,8 +1191,6 @@ export default function World3D({
         button.group.visible = exploreMode;
       });
       const homeWarm = homeMode && !ctrl.calm;
-      const targetF = homeWarm
-        ? targetFocusMul : 1;
       const dayNow = controlRef.current._dayNow;
       const exposureTarget = focusMode
         ? (dayNow ? 0.74 : 0.64)
