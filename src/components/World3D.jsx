@@ -482,8 +482,9 @@ export default function World3D({
       camTween = { from: { ...cam }, to, dur, t: 0 };
     };
 
-    const COLOR_AMBER = new THREE.Color(accentAmber);
-    const COLOR_CORAL = new THREE.Color(accentCoral);
+    const paletteNow = getPalette();
+    const COLOR_AMBER = new THREE.Color(paletteNow.highlight);
+    const COLOR_CORAL = new THREE.Color(paletteNow.error);
     const COLOR_FLASH = new THREE.Color(day ? 0xffffff : 0xfff3dc);
     const look = getLook();
     const COLOR_LEGEND = new THREE.Color(look.legend);
@@ -1328,7 +1329,7 @@ export default function World3D({
           placeHand(hand, wristTmp, dt);
         }
 
-        const highlightHex = ctrl.mode === 'error' ? accentCoral : accentAmber;
+        const highlightHex = ctrl.mode === 'error' ? paletteNow.error : paletteNow.highlight;
         for (let h = 0; h < handRig.hands.length; h += 1) {
           const hand = handRig.hands[h];
           if (homeMode) {
