@@ -1,8 +1,31 @@
+<div align="center">
+
 # Keyscape
 
-A touch typing trainer in a 3D room. React 19, Vite 6 and Three.js. No custom backend.
-Progress is saved in the browser; accounts (Supabase Auth) are optional and currently
-not reachable from the UI (see "Project status").
+**A touch typing trainer set in a 3D room.**
+
+![React](https://img.shields.io/badge/React-19-20232a?style=flat-square&logo=react&logoColor=61DAFB) ![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
+
+<img src="screenshots/02-typing-in-progress.png" width="100%" alt="A typing lesson in Keyscape: a 3D keyboard with finger guides, live speed and accuracy" />
+
+</div>
+
+## What it is
+
+You learn to type on a 3D keyboard in a room you can change. Each lesson shows which finger to use, tracks speed and accuracy as you go, and remembers the keys you miss.
+
+- 34 lessons: 30 core lessons and 4 real-text ones
+- Finger guidance on a 3D keyboard with procedural hands
+- Live speed, accuracy and progress while you type
+- Per-key stats, weak-key practice and lesson recommendations
+- Badges and a certificate
+- Different workspaces, day and night, weather, ambient and focus audio
+- Progress saved in the browser. No custom backend
+
+<p align="center">
+  <img src="screenshots/04-lesson-drawer.png" width="49%" alt="Lesson drawer" />
+  <img src="screenshots/10-stats-with-history.png" width="49%" alt="Stats with history" />
+</p>
 
 ## Quick start
 
@@ -14,18 +37,7 @@ npm run preview   # serve dist/ locally
 npm test          # node:test unit checks for scoring, progress and recommendations
 ```
 
-## Project status (read this first)
-
-- **Home screen, routing and first-run intro (Phase H)** are built as files
-  (`Home.jsx`, `CourseMap.jsx`, `FirstRunIntro.jsx`, `QuickCheck.jsx`,
-  `src/lib/progress.js`) but `src/App.jsx` is not wired to them yet. The app still
-  opens straight into lesson 1. `World3D.jsx` has no home mode yet.
-- **Accounts (Phase I, first half)** are built: `src/lib/supabase.js`,
-  `src/lib/auth.js`, `AuthControls.jsx`, `AuthDialog.jsx`, `AuthProvider` in
-  `main.jsx`. The UI hides itself when the two `VITE_` values are missing. No
-  remote progress store or merge yet (I7, I8), and no account routes yet.
-- **Hands**: `src/three/proceduralHands.js` replaces the GLB hands in `World3D.jsx`.
-  The rest pose still needs work (fingers too straight, palm too large).
+Accounts (Supabase Auth) are optional and not reachable from the UI yet. See [Project status](#project-status).
 
 ## Architecture
 
@@ -48,6 +60,19 @@ Data flow: `useTypingEngine` owns lesson text, cursor and timing. It calls
 `onFinish`. `App.jsx` saves progress, history and per-key stats to `localStorage`
 (`keyscape:*` keys). `World3D` draws the scene and HUD on canvases. DOM panels
 (drawer, settings, stats, result) sit on top.
+
+## Project status
+
+- **Home screen, routing and first-run intro (Phase H)** are built as files
+  (`Home.jsx`, `CourseMap.jsx`, `FirstRunIntro.jsx`, `QuickCheck.jsx`,
+  `src/lib/progress.js`) but `src/App.jsx` is not wired to them yet. The app still
+  opens straight into lesson 1. `World3D.jsx` has no home mode yet.
+- **Accounts (Phase I, first half)** are built: `src/lib/supabase.js`,
+  `src/lib/auth.js`, `AuthControls.jsx`, `AuthDialog.jsx`, `AuthProvider` in
+  `main.jsx`. The UI hides itself when the two `VITE_` values are missing. No
+  remote progress store or merge yet (I7, I8), and no account routes yet.
+- **Hands**: `src/three/proceduralHands.js` replaces the GLB hands in `World3D.jsx`.
+  The rest pose still needs work (fingers too straight, palm too large).
 
 ## Environment
 
